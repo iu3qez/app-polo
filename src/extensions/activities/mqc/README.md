@@ -6,17 +6,14 @@ Estensione per il supporto del **Mountain QRP Club Award** nell'app app-polo.
 
 ## 📋 Overview
 
-Il Mountain QRP Club gestisce 4 diplomi per attivazioni QRP (max 5W) da montagne italiane:
+**MQC Award** - Diploma unificato dal 2026 (Mountain QRP Club)
+- Attivazioni QRP (max 5W) da montagne italiane
+- Referenze legacy (WXM-*, DVI-*, DRI-*, DRES-*) restano valide
+- Nuove referenze: campo libero
+- **Modalità Portable**: Attivazione con solo grid locator
 
-| Diploma | Nome | Descrizione |
-|---------|------|-------------|
-| **WXM** | Watt per Miglio | Efficienza energetica (Watt per Mile) |
-| **DVI** | Diploma Valichi Italiani | Passi e valichi montani |
-| **DRI** | Diploma Rifugi Italiani | Rifugi, bivacchi e casere |
-| **DRES** | Diploma Radio e Storia | Siti storici e culturali |
-
-**Reference Format:** `PREFIX-REGION###`
-**Examples:** `DRES-LO123`, `WXM-PM456`, `DRI-AA001`
+**Reference Format:** Flessibile (legacy, new format, or grid)
+**Examples:** `DRES-LO123` (legacy), `MQC-001` (new), `JN45mp` (portable)
 
 **Website:** https://www.mountainqrp.it/
 **Contact:** iq3qc@mountainqrp.it
@@ -25,22 +22,38 @@ Il Mountain QRP Club gestisce 4 diplomi per attivazioni QRP (max 5W) da montagne
 
 ## 🚀 Implementation Status
 
-### ✅ Implemented (Phase 1 - MVP)
+### ✅ Phase 1 - MVP COMPLETED! 🎉
 
-- [x] **MQCInfo.js** - Metadata and configuration
-- [x] **MQCExtension.js** - Core extension skeleton
+**Commit:** `029846c` | **Date:** 2025-11-18
 
-### ⏳ In Progress / TODO
+**Implemented Components:**
+- [x] **MQCInfo.js** - Metadata with unified award, permissive regex
+- [x] **MQCExtension.js** - Core extension with ADIF export
+- [x] **MQCActivityOptions.jsx** - Portable mode grid input UI
+- [x] **MQCLoggingControl.jsx** - QSO logging (activator + hunter)
+- [x] **MQCInput.jsx** - Reference input component
+- [x] **MQCListItem.jsx** - Reference display component
+- [x] **Registered in loadExtensions.js**
 
-#### Phase 1 - MVP (Current)
-- [ ] **MQCActivityOptions.jsx** - Activity setup UI
-- [ ] **MQCLoggingControl.jsx** - Activator logging UI
-- [ ] **MQCHunterLoggingControl.jsx** - Hunter logging UI
-- [ ] **MQCInput.jsx** - Reference input component
-- [ ] **MQCListItem.jsx** - QSO list item display
-- [ ] Unit tests
-- [ ] ADIF export testing
-- [ ] User documentation
+**MVP Features:**
+- ✅ **Portable mode**: Grid locator as activation ref (e.g., `JN45mp`)
+- ✅ **ADIF export**: `MY_SIG=MQC`, `MY_SIG_INFO=<grid or ref>`
+- ✅ **Activator mode**: R2R support (optional)
+- ✅ **Hunter mode**: Enter their MQC ref
+- ✅ **QRP warning**: 5W max reminder
+- ✅ **Permissive validation**: `/^[A-Z0-9-]{3,20}$/i` (accepts legacy, new, grid)
+
+**Ready for testing!** 🚀
+
+### ⏳ TODO - Testing & Feedback
+
+#### Immediate Next Steps
+- [ ] Enable extension in app settings
+- [ ] Test portable activation workflow
+- [ ] Test hunter mode logging
+- [ ] Validate ADIF export fields
+- [ ] User acceptance testing (3-5 operators)
+- [ ] Collect feedback for Phase 2
 
 #### Phase 2 - Data Integration
 - [ ] **MQCDataFile.js** - Database management

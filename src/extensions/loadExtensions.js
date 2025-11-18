@@ -15,6 +15,7 @@ import FDExtension from './activities/fd/FDExtension'
 import GMAExtension from './activities/gma/GMAExtension'
 import LLOTAExtension from './activities/llota/LLOTAExtension'
 import MOTAExtension from './activities/mota/MOTAExtension'
+import MQCExtension from './activities/mqc/MQCExtension'
 import PGAExtentsion from './activities/pga/PGAExtension'
 import POTAExtension from './activities/pota/POTAExtension'
 import SatellitesExtension from './activities/satellites/SatellitesExtension'
@@ -86,6 +87,7 @@ export const loadExtensions = () => async (dispatch, getState) => {
   registerExtension(GMAExtension)
   registerExtension(LLOTAExtension)
   registerExtension(MOTAExtension)
+  registerExtension(MQCExtension)
   registerExtension(PGAExtentsion)
   registerExtension(POTAExtension)
   registerExtension(SatellitesExtension)

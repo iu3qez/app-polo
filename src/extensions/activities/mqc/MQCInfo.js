@@ -1,32 +1,32 @@
 /**
  * MQC (Mountain QRP Club) Award Extension - Info & Metadata
  *
- * Mountain QRP Club gestisce 4 diplomi per attivazioni QRP (max 5W) da montagne italiane:
- * - WXM: Watt per Miglio (efficienza energetica)
- * - DVI: Diploma Valichi Italiani (passi montani)
- * - DRI: Diploma Rifugi Italiani (rifugi e bivacchi)
- * - DRES: Diploma Radio e Storia (siti storici)
+ * Mountain QRP Club Award (unified from 2026)
+ * - Single MQC Award (replaces previous separate diplomas)
+ * - Legacy references (WXM-*, DVI-*, DRI-*, DRES-*) remain valid
+ * - New references: free-form field
+ * - Portable mode: activation with grid locator only
  *
- * Reference Format: PREFIX-REG###
- * Examples: DRES-LO123, WXM-PM456, DRI-AA001
+ * Reference Format: Flexible (legacy or new)
+ * Examples: DRES-LO123, MQC-001, JN45mp (portable)
  *
  * Website: https://www.mountainqrp.it/
  * Contact: iq3qc@mountainqrp.it
  *
- * @phase MVP (Phase 1)
- * @author [Your Name]
+ * @phase MVP (Phase 1) - Portable mode only
+ * @author Claude + IU3QEZ
  * @created 2025-11-18
  */
 
 export const Info = {
   // Extension identification
   key: 'mqc',
-  icon: 'summit', // Using mountain icon (or 'mountain-community' if available)
+  icon: 'summit',
 
   // Display names
-  name: 'Mountain QRP Club',
+  name: 'MQC Award',
   shortName: 'MQC',
-  nameWithArticle: 'an MQC', // "I'm activating an MQC reference"
+  nameWithArticle: 'an MQC',
 
   // Double contact terminology (Reference-to-Reference)
   doubleContact: 'Reference-to-Reference',
@@ -37,47 +37,22 @@ export const Info = {
 
   // Reference types
   huntingType: 'mqc',           // For contacts WITH MQC stations
-  activationType: 'mqcActivation', // For activating an MQC reference
+  activationType: 'mqcActivation', // For activating MQC
 
   // UI placeholders and labels
-  descriptionPlaceholder: 'Enter MQC reference (e.g., DRES-LO123)',
+  descriptionPlaceholder: 'Enter MQC reference or grid',
   unknownReferenceName: 'Unknown MQC Reference',
   referenceLabel: 'MQC Reference',
 
-  // Reference validation
-  // Format: PREFIX-REG### where:
-  //   PREFIX = WXM | DVI | DRI | DRES
-  //   REG = 2 letter Italian region code (e.g., LO, PM, TR, AA)
-  //   ### = 3 digit number
-  referenceRegex: /^(?:WXM|DVI|DRI|DRES)-[A-Z]{2}[0-9]{3}$/i,
-
-  // MQC Diplomas
-  diplomas: {
-    WXM: {
-      name: 'Watt per Miglio',
-      nameEn: 'Watt per Mile',
-      description: 'Diploma efficienza energetica',
-      color: '#FF6B35' // Orange
-    },
-    DVI: {
-      name: 'Diploma Valichi Italiani',
-      nameEn: 'Italian Passes Award',
-      description: 'Passi e valichi montani',
-      color: '#4ECDC4' // Teal
-    },
-    DRI: {
-      name: 'Diploma Rifugi Italiani',
-      nameEn: 'Italian Refuges Award',
-      description: 'Rifugi, bivacchi e casere',
-      color: '#95E1D3' // Mint
-    },
-    DRES: {
-      name: 'Diploma Radio e Storia',
-      nameEn: 'Radio and History Award',
-      description: 'Siti storici e culturali',
-      color: '#F38181' // Pink
-    }
-  },
+  // Reference validation - Permissive (Option C)
+  // Accepts: legacy refs, new refs, grid locators
+  // Format: 3-20 alphanumeric characters plus dash
+  // Examples:
+  //   ✅ DRES-LO123 (legacy)
+  //   ✅ MQC-001 (new format)
+  //   ✅ JN45mp (grid locator)
+  //   ✅ MB-2025 (free-form)
+  referenceRegex: /^[A-Z0-9-]{3,20}$/i,
 
   // QRP Requirement
   qrp: {
@@ -85,54 +60,6 @@ export const Info = {
     maxPowerWatts: 5,
     warningMessage: '⚠️ ATTENZIONE: Le attivazioni MQC richiedono potenza massima di 5W (QRP).',
     warningMessageEn: '⚠️ WARNING: MQC activations require maximum 5W power (QRP).'
-  },
-
-  // Regional codes (Italian regions for reference validation)
-  regionCodes: {
-    'AA': 'Valle d\'Aosta',
-    'PM': 'Piemonte',
-    'LI': 'Liguria',
-    'LO': 'Lombardia',
-    'TR': 'Trentino Alto Adige',
-    'VN': 'Veneto',
-    'FV': 'Friuli Venezia Giulia',
-    'EM': 'Emilia Romagna',
-    'TO': 'Toscana',
-    'UM': 'Umbria',
-    'MR': 'Marche',
-    'LA': 'Lazio',
-    'AB': 'Abruzzo',
-    'MO': 'Molise',
-    'CA': 'Campania',
-    'PU': 'Puglia',
-    'BA': 'Basilicata',
-    'CL': 'Calabria',
-    'SI': 'Sicilia',
-    'SA': 'Sardegna'
-  }
-}
-
-/**
- * Parse MQC reference string and extract components
- * @param {string} ref - Reference string (e.g., "DRES-LO123")
- * @returns {object|null} - Parsed components or null if invalid
- */
-export function parseMQCReference (ref) {
-  if (!ref || typeof ref !== 'string') return null
-
-  const match = ref.trim().toUpperCase().match(/^(WXM|DVI|DRI|DRES)-([A-Z]{2})([0-9]{3})$/)
-  if (!match) return null
-
-  const [, diploma, region, number] = match
-
-  return {
-    full: `${diploma}-${region}${number}`,
-    diploma,
-    diplomaName: Info.diplomas[diploma]?.name || diploma,
-    region,
-    regionName: Info.regionCodes[region] || region,
-    number,
-    color: Info.diplomas[diploma]?.color || '#999'
   }
 }
 
@@ -143,25 +70,6 @@ export function parseMQCReference (ref) {
  */
 export function isValidMQCReference (ref) {
   return Info.referenceRegex.test(ref)
-}
-
-/**
- * Extract diploma type from reference
- * @param {string} ref - Reference (e.g., "DRES-LO123")
- * @returns {string|null} - Diploma code (WXM, DVI, DRI, DRES) or null
- */
-export function getDiplomaFromReference (ref) {
-  const parsed = parseMQCReference(ref)
-  return parsed?.diploma || null
-}
-
-/**
- * Get color for diploma type (for UI badges)
- * @param {string} diploma - Diploma code
- * @returns {string} - Hex color
- */
-export function getDiplomaColor (diploma) {
-  return Info.diplomas[diploma]?.color || '#999999'
 }
 
 export default Info

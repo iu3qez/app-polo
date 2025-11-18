@@ -1,33 +1,30 @@
 /**
  * MQC (Mountain QRP Club) Award Extension - Main Extension File
  *
- * This extension enables support for Mountain QRP Club activations and hunting.
+ * This extension enables support for Mountain QRP Club Award activations and hunting.
  *
  * Phase 1 (MVP) Implementation:
- * - Manual reference entry
+ * - Portable mode: Grid locator only activation
  * - Basic logging for activator and hunter modes
- * - ADIF export with SIG/MY_SIG fields
- * - Support for all 4 MQC diplomas (WXM, DVI, DRI, DRES)
- * - Reference validation
+ * - ADIF export with SIG/MY_SIG fields (MY_SIG_INFO = grid or ref)
+ * - Permissive reference validation (legacy + new + grid)
  *
  * Future Phases:
- * - Phase 2: Database integration with reference lookup
- * - Phase 3: MQC spot cluster integration
- * - Phase 4: Statistics and achievements
+ * - Phase 2: CSV database with reference lookup and nearby search
+ * - Phase 3: MQC spot cluster integration (PHP API)
  *
- * @phase MVP (Phase 1)
- * @author [Your Name]
+ * @phase MVP (Phase 1) - Portable mode only
+ * @author Claude + IU3QEZ
  * @created 2025-11-18
  */
 
 import { Info } from './MQCInfo'
-// import { MQCActivityOptions } from './MQCActivityOptions'
-// import { MQCActivatorLoggingControl } from './MQCLoggingControl'
-// import { MQCHunterLoggingControl } from './MQCHunterLoggingControl'
-// import { MQCPostSelfSpot } from './MQCPostSelfSpot'
-// import { MQCPostOtherSpot } from './MQCPostOtherSpot'
+import { MQCActivityOptions } from './MQCActivityOptions'
+import { MQCLoggingControl } from './MQCLoggingControl'
+// import { MQCPostSelfSpot } from './MQCPostSelfSpot'  // Phase 3
+// import { MQCPostOtherSpot } from './MQCPostOtherSpot'  // Phase 3
 
-import { findRef, filterRefs } from '../../../tools/refTools'
+import { findRef } from '../../../tools/refTools'
 
 // =============================================================================
 // EXTENSION DEFINITION
@@ -80,6 +77,37 @@ const Extension = {
 }
 
 // =============================================================================
+// LOGGING CONTROLS
+// Separate controls for activator (R2R) and hunter modes
+// =============================================================================
+
+const HunterLoggingControl = {
+  key: `${Info.key}/hunter`,
+  order: 10,
+  icon: Info.icon,
+  label: ({ operation, qso }) => {
+    const parts = [Info.shortName]
+    if (findRef(qso, Info.huntingType)) parts.unshift('✓')
+    return parts.join(' ')
+  },
+  InputComponent: MQCLoggingControl,
+  optionType: 'optional'
+}
+
+const ActivatorLoggingControl = {
+  key: `${Info.key}/activator`,
+  order: 10,
+  icon: Info.icon,
+  label: ({ operation, qso }) => {
+    const parts = [Info.shortNameDoubleContact]  // R2R
+    if (findRef(qso, Info.huntingType)) parts.unshift('✓')
+    return parts.join(' ')
+  },
+  InputComponent: MQCLoggingControl,
+  optionType: 'optional'  // R2R is optional
+}
+
+// =============================================================================
 // ACTIVITY HOOK
 // Defines UI components and behaviors for the activity
 // =============================================================================
@@ -102,13 +130,11 @@ const ActivityHook = {
     const isActivating = !!findRef(operation, Info.activationType)
 
     if (isActivating) {
-      // Activator mode: Show control for logging contacts WITH other stations
-      // return [MQCActivatorLoggingControl]
-      return [] // TODO: Uncomment when component is ready
+      // Activator mode: Show control for logging R2R contacts
+      return [ActivatorLoggingControl]
     } else {
       // Hunter mode: Show control for logging MQC references we contact
-      // return [MQCHunterLoggingControl]
-      return [] // TODO: Uncomment when component is ready
+      return [HunterLoggingControl]
     }
   },
 
@@ -116,7 +142,7 @@ const ActivityHook = {
    * Activity options screen (for adding/managing references in operation)
    * User navigates here from operation settings to add MQC references
    */
-  // Options: MQCActivityOptions, // TODO: Uncomment when component is ready
+  Options: MQCActivityOptions,
 
   /**
    * Post self-spot function (for activators to announce their activation)
@@ -147,34 +173,21 @@ const ReferenceHandler = {
 
   /**
    * Decorate reference with additional data (synchronous version)
-   * Used for manual entry in Phase 1 MVP
+   * For MVP: Portable mode (grid only) or simple ref
    *
-   * @param {object} ref - Reference object { type, ref, name, ... }
+   * @param {object} ref - Reference object { type, ref, name, grid, ... }
    * @returns {object} - Decorated reference
    */
   decorateRef: (ref) => {
     if (!ref.ref) return ref
 
-    // Parse reference to extract diploma and region
-    const match = ref.ref.match(/^(WXM|DVI|DRI|DRES)-([A-Z]{2})([0-9]{3})$/i)
-    if (!match) return ref
-
-    const [, diploma, region] = match
-    const diplomaName = Info.diplomas[diploma]?.name || diploma
-    const regionName = Info.regionCodes[region] || region
-
     return {
       ...ref,
       program: Info.shortName,
-      diploma,
-      diplomaName,
-      region,
-      regionName,
       label: ref.name
         ? `${Info.shortName} ${ref.ref}: ${ref.name}`
         : `${Info.shortName} ${ref.ref}`,
-      shortLabel: `${Info.shortName} ${ref.ref}`,
-      color: Info.diplomas[diploma]?.color
+      shortLabel: `${Info.shortName} ${ref.ref}`
     }
   },
 
@@ -264,7 +277,10 @@ const ReferenceHandler = {
 
   /**
    * ADIF fields to export for each QSO
-   * This is CRITICAL for proper ADIF export
+   *
+   * For MQC Award:
+   * - MY_SIG_INFO can be: reference (DRES-LO123) OR grid locator (JN45mp) in portable mode
+   * - Follows GMA pattern: always use activationRef.ref as MY_SIG_INFO
    *
    * @param {object} qso - QSO object
    * @param {object} operation - Operation object
@@ -273,37 +289,22 @@ const ReferenceHandler = {
   adifFieldsForOneQSO: ({ qso, operation }) => {
     const fields = []
 
-    // Check if we're activating an MQC reference
+    // Check if we're activating an MQC reference (or portable with grid)
     const activationRef = findRef(operation, Info.activationType)
-    if (activationRef) {
+    if (activationRef && activationRef.ref) {
       // Export MY_SIG and MY_SIG_INFO for our activation
+      // In portable mode: ref = grid locator (e.g., "JN45mp")
+      // With reference: ref = reference code (e.g., "DRES-LO123")
       fields.push({ MY_SIG: 'MQC' })
       fields.push({ MY_SIG_INFO: activationRef.ref })
-
-      // Optional: Add diploma-specific field
-      if (activationRef.diploma) {
-        fields.push({ MY_SIG_INFO_INTL: activationRef.diplomaName })
-      }
     }
 
     // Check if we contacted an MQC reference
     const huntingRef = findRef(qso, Info.huntingType)
-    if (huntingRef) {
+    if (huntingRef && huntingRef.ref) {
       // Export SIG and SIG_INFO for the station we contacted
       fields.push({ SIG: 'MQC' })
       fields.push({ SIG_INFO: huntingRef.ref })
-
-      // Optional: Add diploma-specific field
-      if (huntingRef.diploma) {
-        fields.push({ SIG_INFO_INTL: huntingRef.diplomaName })
-      }
-    }
-
-    // QRP power indicator (if activating)
-    if (activationRef && operation.power && operation.power <= Info.qrp.maxPowerWatts) {
-      // Power already set in operation, ADIF exporter will handle TX_PWR
-      // We could add a comment here if needed:
-      // fields.push({ COMMENT: 'QRP MQC activation' })
     }
 
     return fields

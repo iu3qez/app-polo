@@ -114,9 +114,10 @@ src/extensions/activities/mqc/
    cat src/extensions/README.md
    ```
 
-3. **Study reference tools**:
+3. **Study reference tools** (`findRef`, `filterRefs`, `replaceRefs`, `refsToString`, `stringToRefs`
+   now live in the `@ham2k/lib-qson-tools` package, no longer in `src/tools/refTools.js`):
    ```bash
-   cat src/tools/refTools.js
+   cat node_modules/@ham2k/lib-qson-tools/README.md
    ```
 
 ### Getting Started

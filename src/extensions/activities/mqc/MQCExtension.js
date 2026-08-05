@@ -18,13 +18,13 @@
  * @created 2025-11-18
  */
 
+import { filterRefs, findRef } from '@ham2k/lib-qson-tools'
+
 import { Info } from './MQCInfo'
 import { MQCActivityOptions } from './MQCActivityOptions'
 import { MQCLoggingControl } from './MQCLoggingControl'
 // import { MQCPostSelfSpot } from './MQCPostSelfSpot'  // Phase 3
 // import { MQCPostOtherSpot } from './MQCPostOtherSpot'  // Phase 3
-
-import { findRef } from '../../../tools/refTools'
 
 // =============================================================================
 // EXTENSION DEFINITION
@@ -268,7 +268,7 @@ const ReferenceHandler = {
    * @param {object} ref - Reference object
    * @returns {object} - Title suggestion { at, subtitle }
    */
-  suggestOperationTitle: (ref) => {
+  suggestOperationTitle: ({ ref }) => {
     return {
       at: ref.ref,
       subtitle: ref.name || ref.diplomaName || ''

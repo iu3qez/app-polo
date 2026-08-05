@@ -7,8 +7,9 @@
 
 import React, { useState, useMemo, useCallback } from 'react'
 
-import { H2kButton, H2kListRow, H2kListSection, H2kText, H2kTextInput } from '../../../ui'
-import { filterRefs, replaceRefs } from '../../../tools/refTools'
+import { filterRefs, replaceRefs } from '@ham2k/lib-qson-tools'
+
+import { H2kButton, H2kListRow, H2kListSection, H2kSimpleTextInput, H2kText } from '../../../ui'
 
 import { Info } from './MQCInfo'
 import { MQCListItem } from './MQCListItem'
@@ -90,7 +91,7 @@ export function MQCActivityOptions ({ styles, operation, settings, refs: allRefs
       {/* Add portable activation */}
       <H2kListSection title="Add Portable Activation">
         <H2kListRow style={{ paddingBottom: styles.oneSpace * 1 }}>
-          <H2kTextInput
+          <H2kSimpleTextInput
             label="Grid Locator"
             placeholder="JN45mp"
             value={grid}
@@ -99,7 +100,7 @@ export function MQCActivityOptions ({ styles, operation, settings, refs: allRefs
           />
         </H2kListRow>
         <H2kListRow style={{ paddingBottom: styles.oneSpace * 1 }}>
-          <H2kTextInput
+          <H2kSimpleTextInput
             label="Location Name (Optional)"
             placeholder="Monte Rosa, Rifugio XYZ, etc."
             value={name}
